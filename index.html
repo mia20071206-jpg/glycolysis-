@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>糖解作用互動教室</title>
+<meta name="claude:search" content="給大學生的糖解作用（glycolysis）互動教學網頁。可依三個步驟學習，觀察碳原子、ATP 與 NADH 的變化，並完成三題有詳解的選擇題。繁體中文，適合手機操作。">
+<style>
+:root{box-sizing:border-box;color-scheme:light;--bg:#f3f7f6;--card:#fff;--ink:#12302e;--mut:#526a68;--line:#cfdedb;--pri:#0b6e66;--on:#fff;--atp:#9a5b00;--nadh:#6541b5;--ok:#17733a;--okbg:#e3f4e8;--no:#b3261e;--nobg:#fce9e7;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0f1c1b;--card:#172827;--ink:#e6f2f0;--mut:#a3bbb8;--line:#2f4846;--pri:#5cc9bd;--on:#082220;--atp:#f2b550;--nadh:#bda2ff;--ok:#7fd99a;--okbg:#16361f;--no:#ff9d94;--nobg:#421d1a}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0f1c1b;--card:#172827;--ink:#e6f2f0;--mut:#a3bbb8;--line:#2f4846;--pri:#5cc9bd;--on:#082220;--atp:#f2b550;--nadh:#bda2ff;--ok:#7fd99a;--okbg:#16361f;--no:#ff9d94;--nobg:#421d1a}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+main{max-width:640px;margin:auto;padding:20px 16px 40px}
+h1{font-size:1.7rem;margin:0;line-height:1.3}
+h2{font-size:1.2rem;margin:0 0 8px}
+p{margin:6px 0}
+.mut{color:var(--mut)}
+button{font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:12px;min-height:56px;padding:10px 14px;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--nadh);outline-offset:2px}
+button:disabled{cursor:default}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0}
+.tabs button[aria-selected=true],.main{background:var(--pri);border-color:var(--pri);color:var(--on);font-weight:700}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px}
+[hidden]{display:none!important}
+.dots{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.dots button{min-height:48px;padding:0}
+.dots button[aria-current=step]{background:var(--pri);border-color:var(--pri);color:var(--on);font-weight:700}
+.mols{display:flex;flex-wrap:wrap;gap:14px;margin:12px 0}
+.mol{display:flex;gap:3px}
+.mol i{width:20px;height:20px;border-radius:50%;background:var(--pri)}
+.ledger{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:center}
+.ledger div{border:1px solid var(--line);border-radius:12px;padding:8px}
+.ledger b{display:block;font-size:1.8rem}
+.nav{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.opt{display:block;width:100%;text-align:left;margin-top:10px}
+.opt.ok{background:var(--okbg);border-color:var(--ok);opacity:1}
+.opt.no{background:var(--nobg);border-color:var(--no)}
+.fb{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+</style>
+</head>
+<body>
+<main>
+<h1>糖解作用</h1>
+<p class="mut">細胞呼吸第一階段。在細胞質中，1 分子葡萄糖（6 碳）分解成 2 分子丙酮酸（3 碳），不需要氧氣。</p>
+<div class="tabs" role="tablist">
+<button role="tab" id="t0" aria-selected="true">反應步驟</button>
+<button role="tab" id="t1" aria-selected="false">隨堂小測驗</button>
+</div>
+
+<div id="learn">
+<section>
+<div class="dots" id="dots"></div>
+</section>
+<section aria-live="polite">
+<p class="mut" id="phase"></p>
+<h2 id="name"></h2>
+<p id="rx"></p>
+<div class="mols" id="mols" role="img"></div>
+<p id="note"></p>
+<p class="mut">到這一步完成後的累計（以 1 分子葡萄糖計）</p>
+<div class="ledger">
+<div style="color:var(--atp)">ATP 淨值<b id="atp"></b></div>
+<div style="color:var(--nadh)">NADH<b id="nadh"></b></div>
+</div>
+<div class="nav"><button id="prev">上一步</button><button id="next" class="main">下一步</button></div>
+</section>
+<section>
+<h2>重點整理</h2>
+<p>1 個葡萄糖 → 2 個丙酮酸，同時得到 2 個 NADH，ATP 淨產生 2 個（投資 2 個，製造 4 個）。</p>
+</section>
+</div>
+
+<div id="quiz" hidden>
+<div id="qs"></div>
+<section aria-live="polite"><h2 id="score"></h2><button id="reset" class="main opt">重新作答</button></section>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+// 名稱、反應、說明、ATP 淨值、NADH 累計
+const S=[
+["投資能量，分裂葡萄糖","1 個葡萄糖（六碳糖）→ 2 個三碳糖","葡萄糖被分裂成一半。每個葡萄糖的初次裂解，需要先投資 2 個 ATP 當作能量。",-2,0],
+["形成 NADH","三碳分子捐出高能量電子給 NAD⁺","NAD⁺ 是電子攜帶者，接受高能量電子後被還原，形成 NADH。因為 1 個葡萄糖會形成 2 個三碳分子，所以總共產生 2 個 NADH。",-2,2],
+["製造 ATP，形成丙酮酸","三碳分子 → 2 個丙酮酸","酵素把磷酸根從能量源分子轉移到 ADP 上，直接製造 4 個 ATP。扣掉投資的 2 個，淨得 2 個 ATP。",2,2]];
+let i=0;
+function show(n){
+i=n;const s=S[i];
+$("phase").textContent="第 "+(i+1)+" 步，共 3 步";
+$("name").textContent=s[0];$("rx").textContent=s[1];$("note").textContent=s[2];
+$("atp").textContent=(s[3]>0?"+":"")+s[3];$("nadh").textContent=s[4];
+const g=[3,3];
+$("mols").innerHTML=g.map(c=>'<span class="mol">'+"<i></i>".repeat(c)+"</span>").join("");
+$("mols").setAttribute("aria-label",g.length+" 個 "+g[0]+" 碳分子");
+[...$("dots").children].forEach((b,k)=>k==i?b.setAttribute("aria-current","step"):b.removeAttribute("aria-current"));
+$("prev").disabled=i==0;$("prev").style.opacity=i?1:.4;
+$("next").textContent=i==2?"前往小測驗":"下一步";
+}
+S.forEach((s,k)=>{const b=document.createElement("button");b.textContent=k+1;b.setAttribute("aria-label","第 "+(k+1)+" 步："+s[0]);b.onclick=()=>show(k);$("dots").append(b)});
+$("prev").onclick=()=>show(i-1);
+$("next").onclick=()=>i<2?show(i+1):(tab(1),scrollTo(0,0));
+function tab(n){$("learn").hidden=n==1;$("quiz").hidden=n==0;[0,1].forEach(k=>$("t"+k).setAttribute("aria-selected",k==n))}
+$("t0").onclick=()=>tab(0);$("t1").onclick=()=>tab(1);
+// 題目、選項、正解索引、詳解
+const Q=[
+["每一個葡萄糖經過糖解作用，淨產生幾個 ATP？",["1 個","2 個","4 個","6 個"],1,"糖解作用一開始投資 2 個 ATP，之後直接製造 4 個 ATP，4 − 2 = 淨產生 2 個。"],
+["糖解作用中，接收高能量電子而形成 NADH 的電子攜帶者是什麼？",["ADP","ATP","NAD⁺","丙酮酸"],2,"三碳分子捐出高能量電子給 NAD⁺，形成 NADH。ADP 則是接收磷酸根而變成 ATP。"],
+["糖解作用結束時，1 個葡萄糖會變成什麼？",["2 個丙酮酸","1 個丙酮酸","6 個二氧化碳","2 個葡萄糖"],0,"六碳的葡萄糖被分裂成一半，最後形成 2 個三碳的丙酮酸。"]];
+function build(){
+let done=0,right=0;$("qs").innerHTML="";$("score").textContent="已作答 0 / 3 題";
+Q.forEach((q,n)=>{
+const sec=document.createElement("section");sec.innerHTML="<h2>第 "+(n+1)+" 題</h2><p></p>";sec.querySelector("p").textContent=q[0];
+const fb=document.createElement("div");fb.className="fb";fb.hidden=true;fb.setAttribute("role","status");
+const bs=q[1].map((t,k)=>{const b=document.createElement("button");b.className="opt";b.textContent="ABCD"[k]+". "+t;
+b.onclick=()=>{bs.forEach(x=>x.disabled=true);const ok=k==q[2];
+bs[q[2]].classList.add("ok");bs[q[2]].textContent+="　✓ 正解";
+if(!ok){b.classList.add("no");b.textContent+="　✗ 你的答案"}else right++;
+done++;fb.hidden=false;fb.innerHTML="<b></b><p></p>";fb.firstChild.textContent=ok?"答對了！":"答錯了，看看詳解。";fb.lastChild.textContent=q[3];
+$("score").textContent=done<3?"已作答 "+done+" / 3 題":"完成！答對 "+right+" / 3 題"};
+sec.append(b);return b});
+sec.append(fb);$("qs").append(sec)});
+}
+$("reset").onclick=()=>{build();scrollTo(0,0)};
+build();show(0);
+</script>
+</body>
+</html>
